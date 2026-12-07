@@ -1,0 +1,61 @@
+method,seed,condition,reward,success_pct
+Value Iteration,0,Original,17,100
+Value Iteration,0,New starts,17.39,100
+Value Iteration,0,Slippery moves,14.34,100
+Value Iteration,0,Smaller coin,13,100
+Value Iteration,1,Original,17,100
+Value Iteration,1,New starts,17.22,100
+Value Iteration,1,Slippery moves,14.21,100
+Value Iteration,1,Smaller coin,13,100
+Value Iteration,2,Original,17,100
+Value Iteration,2,New starts,17.35,100
+Value Iteration,2,Slippery moves,14.06,100
+Value Iteration,2,Smaller coin,13,100
+Value Iteration,3,Original,17,100
+Value Iteration,3,New starts,17.41,100
+Value Iteration,3,Slippery moves,14.21,100
+Value Iteration,3,Smaller coin,13,100
+Value Iteration,4,Original,17,100
+Value Iteration,4,New starts,17.77,100
+Value Iteration,4,Slippery moves,14.28,100
+Value Iteration,4,Smaller coin,13,100
+Q-learning,0,Original,17,100
+Q-learning,0,New starts,17.39,100
+Q-learning,0,Slippery moves,14.34,100
+Q-learning,0,Smaller coin,13,100
+Q-learning,1,Original,17,100
+Q-learning,1,New starts,17.22,100
+Q-learning,1,Slippery moves,14.21,100
+Q-learning,1,Smaller coin,13,100
+Q-learning,2,Original,17,100
+Q-learning,2,New starts,17.35,100
+Q-learning,2,Slippery moves,14.06,100
+Q-learning,2,Smaller coin,13,100
+Q-learning,3,Original,17,100
+Q-learning,3,New starts,17.41,100
+Q-learning,3,Slippery moves,14.21,100
+Q-learning,3,Smaller coin,13,100
+Q-learning,4,Original,17,100
+Q-learning,4,New starts,17.75,100
+Q-learning,4,Slippery moves,14.28,100
+Q-learning,4,Smaller coin,13,100
+REINFORCE,0,Original,12,100
+REINFORCE,0,New starts,1.73,78.0
+REINFORCE,0,Slippery moves,9.36,100
+REINFORCE,0,Smaller coin,12,100
+REINFORCE,1,Original,12,100
+REINFORCE,1,New starts,9.53,89.0
+REINFORCE,1,Slippery moves,9.64,100
+REINFORCE,1,Smaller coin,12,100
+REINFORCE,2,Original,17,100
+REINFORCE,2,New starts,0.66,75.0
+REINFORCE,2,Slippery moves,13.93,100
+REINFORCE,2,Smaller coin,13,100
+REINFORCE,3,Original,17,100
+REINFORCE,3,New starts,6.01,83.0
+REINFORCE,3,Slippery moves,13.95,100
+REINFORCE,3,Smaller coin,13,100
+REINFORCE,4,Original,12,100
+REINFORCE,4,New starts,12.2,94.0
+REINFORCE,4,Slippery moves,9.64,100
+REINFORCE,4,Smaller coin,12,100

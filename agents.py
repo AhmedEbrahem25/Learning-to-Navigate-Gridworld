@@ -12,8 +12,10 @@ def greedy(row):
     return max(ACTIONS, key=row.__getitem__)
 
 
-def value_iteration():
-    values = {s: 0.0 for s in STATES}
+def value_iteration(seed=None):
+    # Independent initial estimates for the five fits. Bellman backups stay exact.
+    rng = Random(seed)
+    values = {s: 0.0 if seed is None else rng.uniform(-0.01, 0.01) for s in STATES}
     residuals = []
     def backup(s, a):
         nxt, r, goal = transition(s, a)

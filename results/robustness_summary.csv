@@ -1,0 +1,13 @@
+method,condition,reward_mean,reward_sd,success_pct,success_sd_pp,delta_reward,delta_success_pp
+Value Iteration,Original,17,0.0,100,0.0,0,0
+Value Iteration,New starts,17.428,0.204987804515293,100,0.0,0.4280000000000001,0
+Value Iteration,Slippery moves,14.22,0.10464224768228139,100,0.0,-2.78,0
+Value Iteration,Smaller coin,13,0.0,100,0.0,-4,0
+Q-learning,Original,17,0.0,100,0.0,0,0
+Q-learning,New starts,17.424,0.19667231630303247,100,0.0,0.4240000000000002,0
+Q-learning,Slippery moves,14.22,0.10464224768228139,100,0.0,-2.78,0
+Q-learning,Smaller coin,13,0.0,100,0.0,-4,0
+REINFORCE,Original,14,2.7386127875258306,100,0.0,0,0
+REINFORCE,New starts,6.026,4.940802566385344,83.8,7.791020472312982,-7.974,-16.2
+REINFORCE,Slippery moves,11.304,2.40905168064116,100,0.0,-2.696,0
+REINFORCE,Smaller coin,12.4,0.5477225575051661,100,0.0,-1.6,0

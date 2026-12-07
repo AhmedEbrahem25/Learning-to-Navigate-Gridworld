@@ -1,12 +1,9 @@
 """Render a learned rollout as a GIF, or play the grid manually."""
 import argparse
-import json
-from pathlib import Path
+from random import Random
 from PIL import Image, ImageDraw
 from environment import Gridworld, MAP
-
-RESULTS = Path(__file__).resolve().parent / "results"
-METHODS = ("Value Iteration", "Q-learning", "REINFORCE")
+from robustness import CONDITIONS, EVAL_EPISODES, METHODS, RESULTS, SEEDS, evaluation_seed, read_policy
 
 
 def frame(state, step, total, method):
@@ -32,12 +29,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--method", choices=METHODS, default=METHODS[0])
     parser.add_argument("--manual", action="store_true")
+    parser.add_argument("--condition", choices=CONDITIONS, default="Original")
+    parser.add_argument("--seed", type=int, choices=SEEDS, default=0)
+    parser.add_argument("--episode", type=int, default=1, help="Evaluation episode, 1 to 100")
     args = parser.parse_args()
-    env = Gridworld()
+    if not 1 <= args.episode <= EVAL_EPISODES:
+        parser.error("--episode must be between 1 and 100")
+    rng = Random(evaluation_seed(args.seed, args.episode))
+    env = Gridworld(**CONDITIONS[args.condition], rng=rng)
     state, total = env.reset(), 0
     if not args.manual:
-        rows = json.loads((RESULTS / (args.method + ".json")).read_text())
-        policy = {(r,c,coin):a for r,c,coin,a in rows}
+        policy = read_policy(args.method, args.seed)
     frames = [frame(state,0,0,args.method)] if not args.manual else []
     while not env.finished:
         if args.manual:
@@ -58,7 +60,10 @@ def main():
             frames.append(frame(state,env.steps,total,args.method))
     print(f"Goal={goal}, moves={env.steps}, reward={total}")
     if frames:
-        frames[0].save(RESULTS / (args.method + ".gif"), save_all=True,
+        name = args.method
+        if args.condition != "Original" or args.seed != 0:
+            name += f" - {args.condition} - seed {args.seed} ep {args.episode}"
+        frames[0].save(RESULTS / (name + ".gif"), save_all=True,
                        append_images=frames[1:], duration=[450]*(len(frames)-1)+[1200], loop=0)
 
 
