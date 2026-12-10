@@ -15,6 +15,5 @@ The team confirmed these four members. The course brief specifies five. The tabl
 |---|---|---|
 | Ahmed Ebrahem Hamdy Abdelzaher Algharib | Committed the original environment, algorithms, tests and report. | Git commit `100abb2`, author AhmedEbrahem25. |
 | Ahmed Ebrahem Hamdy Abdelzaher Algharib | Committed the original evaluation data, plots and policy demos. | Git commit `112fa00`, author AhmedEbrahem25. |
+| Mahmoud Emad Mohamed Mohamed Awad | Committed the held-out robustness evaluation: variant configurations, frozen-policy replay, 6,000-episode results, failure-case GIFs and the bonus report sections. | Git commit `ddc176c`, author Mahmud-8. |
 | Mahmoud Emad Mohamed Mohamed Awad | Supplied the revised course brief and group roster, confirmed the four members and requested the bonus evaluation and release. | Updated course requirements, Group 20 roster and project handoff. |
-
-For further entries, include the member, specific work, file or commit, and observed result. A commit establishes who recorded the change; additional collaborators can document their own work on it.

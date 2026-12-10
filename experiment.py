@@ -1,4 +1,9 @@
-"""Run the fixed experiment and regenerate the tables, figures and demo policies."""
+"""Run the fixed experiment and regenerate the tables, figures and demo policies.
+
+Pipeline: for each method and training seed 0-4 -> train on the original game
+-> time the trainer -> freeze the greedy policy and save it -> evaluate it for
+100 episodes -> write CSVs and plots -> run the held-out bonus (robustness.py).
+"""
 import json
 from statistics import mean, stdev
 from time import perf_counter
@@ -12,6 +17,7 @@ from robustness import EVAL_EPISODES, RESULTS, SEEDS, main as run_robustness, pl
 
 
 def rollout(table):
+    """Play one greedy episode on the original game (used by the tests)."""
     return play({s: greedy(row) for s, row in table.items()}, Gridworld())
 
 
@@ -24,11 +30,13 @@ def main():
                             ("REINFORCE", reinforce)]:
         per_seed, curves = [], []
         for seed in SEEDS:
+            # ---- Training (timed). The cache is cleared so every run starts cold.
             transition.cache_clear()
             start = perf_counter()
             table, history = trainer(seed)
             elapsed = perf_counter() - start
             scores, successes = [], []
+            # ---- Freeze: the deployed policy is the greedy action in each state.
             policy = {s: greedy(row) for s, row in table.items()}
             policy_file(method, seed).write_text(json.dumps([[*s, a] for s, a in policy.items()]))
             # Freeze the final policy. Evaluation never updates a parameter.
@@ -37,14 +45,18 @@ def main():
                 episodes.append((method, seed, i + 1, score, int(success), len(path)-1))
                 scores.append(score)
                 successes.append(success)
+            # Per-run metrics: mean return, success rate (%) and training seconds.
             row = (mean(scores), 100 * mean(successes), elapsed)
             per_seed.append(row)
             runs.append((method, seed, *row, len(history)))
             training.extend((method, seed, i+1, v) for i, v in enumerate(history))
+            # Convergence curves: 50-episode block means for the learners,
+            # value residual per sweep for the planner.
             if trainer is not value_iteration:
                 curves.append([mean(history[i:i+50]) for i in range(0, len(history), 50)])
             elif seed == 0:
                 residual.plot(range(1,len(history)+1), history, marker="o", color="#5745A1")
+        # Summary over the five seeds: mean and sample SD of each metric.
         columns = list(zip(*per_seed))
         summaries.append([method, len(per_seed), *[
             val for col in columns for val in (mean(col), stdev(col) if len(col)>1 else "")
@@ -71,6 +83,7 @@ def main():
            title="Final greedy policies on the fixed starting cell")
     fig.savefig(RESULTS / "comparison.png", dpi=150)
     plt.close(fig)
+    # Bonus: replay the saved frozen policies on the held-out variants.
     run_robustness()
 
 

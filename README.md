@@ -22,6 +22,14 @@ The experiment fits all three methods with seeds 0–4 on the original game, sav
 python robustness.py
 ```
 
+The step-size sensitivity check (report Table 4) and the report PDF are rebuilt separately:
+
+```sh
+python sensitivity.py
+python -m pip install "reportlab>=4,<5"
+python build_report.py
+```
+
 ## Play and replay
 
 ```sh
@@ -43,6 +51,8 @@ Manual controls are W (up), D (right), S (down), A (left) and Q (quit). Each pol
 | `agents.py` | Value Iteration, Q-learning and softmax REINFORCE, implemented from scratch |
 | `experiment.py` | Original-game training, timing, convergence, evaluation and policy export |
 | `robustness.py` | Three variant configurations, evaluation seeds, frozen replay, means, sample SDs and baseline differences |
+| `sensitivity.py` | Post-hoc step-size check for Q-learning and REINFORCE on the original game ([results](results/sensitivity.csv)) |
+| `build_report.py` | Builds `REPORT.pdf` from `REPORT.md` with ReportLab |
 | `demo.py`, `test_gridworld.py` | Manual play, GIF replay and checks of the original and modified rules |
 | [Report](REPORT.pdf) · [Team log](TEAM.md) | Design, equations, comparisons, limitations and contribution record |
 | [Core results](results/summary.csv) · [Convergence](results/convergence.png) | Original results across five training runs. Per-run, episode and training histories are in the same folder. |
@@ -59,5 +69,4 @@ Manual controls are W (up), D (right), S (down), A (left) and Q (quit). Each pol
 - **إزاي اختبرنا البونص؟** ثبّتنا الحركة المختارة لكل حالة بعد التدريب. بعد كده غيّرنا البداية، أو احتمالات الحركة، أو قيمة العملة، كل تغيير لوحده. لو عدّلنا السياسة وقت الاختبار، مش هنعرف السياسة الأصلية استحملت التغيير قد إيه.
 - **إيه اللي كشفه تغيير البداية؟** الـREINFORCE وصل من البداية الأصلية في كل مرة. لما بدأناه من خانات تانية نجاحه نزل لـ٨٣٫٨٪. افتح فيديو الحلقة ٩ وورّي إزاي بيفضل رايح جاي بين نفس الخانتين لحد ما الـ٥٠ حركة يخلصوا.
 - **ليه بنعرض النجاح والعائد مع بعض؟** ممكن اتنين يوصلوا في نفس عدد الحركات وواحد بس ياخد العملة. كمان في حالة الانزلاق الوكيل ممكن يوصل بعد حركات زيادة، فيقل العائد رغم إن الحلقة ناجحة.
-
-Group 20 has four confirmed members. The brief specifies five; confirm the group-size arrangement with the instructor and complete the evidence for each member in TEAM.md. Confirm the submission date with the instructor. The supplied Fall 2026 brief prints 12 December 2025.
+- **ليه الـREINFORCE جاب ١٤ بس في المتوسط؟** ٣ من الـ٥ تشغيلات اتعلموا الطريق اللي من غير عملة (١٢ نقطة). في `sensitivity.py` لما صغّرنا الـlearning rate لـ0.003 الخمسة لقوا طريق العملة (١٧). معنى كده إن المشكلة غالبًا من الـstep size مش من الطريقة نفسها. التجربة دي اتعملت بعد النتايج الأساسية ومغيّرناش بيها أي إعداد.

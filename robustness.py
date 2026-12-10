@@ -1,4 +1,8 @@
-"""Replay the saved policies on the original map and three held-out variants."""
+"""Replay the saved policies on the original map and three held-out variants.
+
+No training happens here: every policy is loaded from results/ and only
+queried. Each variant changes exactly one factor of the original game.
+"""
 import csv
 import json
 from pathlib import Path
@@ -15,15 +19,17 @@ RESULTS = Path(__file__).resolve().parent / "results"
 METHODS = ("Value Iteration", "Q-learning", "REINFORCE")
 SEEDS = range(5)
 EVAL_EPISODES = 100
+# Variant configurations. They are never used for training or tuning.
 CONDITIONS = {
     "Original": {},
-    "New starts": {"random_start": True},
-    "Slippery moves": {"slip_probability": 0.20},
-    "Smaller coin": {"coin_bonus": 1},
+    "New starts": {"random_start": True},          # (i) start-state distribution
+    "Slippery moves": {"slip_probability": 0.20},  # (ii) transition dynamics
+    "Smaller coin": {"coin_bonus": 1},             # (iii) reward schedule
 }
 
 
 def policy_file(method, seed):
+    """Seed-0 policies sit in results/ (used by the demo); seeds 1-4 in results/policies/."""
     if seed == 0:
         return RESULTS / (method + ".json")
     return RESULTS / "policies" / f"{method}-{seed}.json"
@@ -40,6 +46,7 @@ def evaluation_seed(seed, episode):
 
 
 def play(policy, env):
+    """Run one episode with a frozen state->action policy. Nothing is updated."""
     state = env.reset()
     path, total = [state], 0
     while not env.finished:
@@ -97,6 +104,7 @@ def main():
                 metrics = mean(scores), 100 * mean(successes)
                 by_condition[condition].append(metrics)
                 runs.append((method, seed, condition, *metrics))
+        # Paired change from the same seed's original-game result, averaged over seeds.
         baseline = by_condition["Original"]
         for condition, metrics in by_condition.items():
             rewards, rates = zip(*metrics)

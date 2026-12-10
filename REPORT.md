@@ -38,6 +38,14 @@ STEP(action):
 
 The Manhattan distance from S to G is eight. A successful route earns at most 20 + 5 − 8 = 17 on the original map. This gives an independent check on the measured returns.
 
+**Assumptions.**
+
+- The game is fully observable and Markov: the observation (row, column, coin flag) is the complete state.
+- Transitions on the training map are deterministic. Only the bonus "Slippery moves" variant adds randomness.
+- The goal is the only terminal state. Reaching the 50-move limit truncates the episode, and the task itself could continue.
+- The map, the coin position and the goal position are fixed. Only the bonus "New starts" variant changes the starting cell.
+- The planner may query the exact model `transition()`. The two learners only observe sampled `step()` results.
+
 ## 2. Algorithms and training
 
 All three methods use the same original map, action order, rewards and discount γ = 0.95. The code uses Python tables indexed by state. The planner receives the transition model. Q-learning and REINFORCE observe sampled moves from S.
@@ -66,13 +74,28 @@ $$\Delta\theta_{s_t,b}=0.012\,\gamma^t(G_t-B(s_t))[\mathbf{1}(a_t=b)-\pi(b\mid s
 
 Use the action probabilities and baseline from before the update. Move the baseline 5% toward each observed return for future episodes. A timeout uses rewards observed through the cutoff.
 
-**Implementation and budget.** `environment.py` defines the model and simulation. `agents.py` implements all updates from scratch. `experiment.py` fits the models and saves their policies. Both sampled learners train for 1,500 episodes for each seed 0–4. Planning stops at its convergence threshold. `robustness.py` replays fitted policies and `demo.py` animates their actions.
+**Implementation and budget.** `environment.py` defines the model and simulation. `agents.py` implements all updates from scratch. `experiment.py` fits the models and saves their policies. Both sampled learners train for 1,500 episodes for each seed 0–4. Planning stops at its convergence threshold. `robustness.py` replays fitted policies and `demo.py` animates their actions. `sensitivity.py` repeats training with other step sizes (Section 6).
+
+**Table 1. Training setup and hyperparameters.** The hyperparameters were fixed before the reported runs. The held-out variants were not used to choose any setting.
+
+| Setting | Value Iteration | Q-learning | REINFORCE |
+|---|---|---|---|
+| Discount γ | 0.95 | 0.95 | 0.95 |
+| Training budget | Until max change < 10⁻⁸ (10 sweeps) | 1,500 episodes | 1,500 episodes |
+| Step size | — | α = 0.2 | 0.012 (preferences), 0.05 (baseline) |
+| Exploration | — | ε = max(0.05, 1 − e/1000) | Sampling from the softmax policy |
+| Initialization | V ~ U[−0.01, 0.01] per seed | Q = 0 | θ = 0, B = 0 |
+| Model access | Full transition model | Sampled steps from S | Sampled steps from S |
+| Deployed policy | Greedy over backups | Greedy over Q | Most probable action |
+| Training seeds | 0–4 | 0–4 | 0–4 |
+
+**Method-specific differences.** The map, the reward function, γ, the action order, the 50-move limit and the evaluation protocol are the same for all three methods. A training budget cannot be equal across them: the planner sweeps every state of a known model, while the learners collect experience one episode at a time. We therefore compare the methods on wall-clock training time and also report sweeps and episodes. In Value Iteration the seed only sets the initial value estimates. In the two learners the seed also controls exploration.
 
 ## 3. Original-game evaluation
 
 Freeze the final policy from every training run and evaluate it greedily for 100 fresh episodes. Ties follow up/right/down/left order. REINFORCE deploys its highest-probability action. No test episode selects a seed, a checkpoint or a hyperparameter. Fixed starts and deterministic transitions make all 100 trajectories for a given policy identical.
 
-**Table 1. Original game, mean ± sample SD over five runs.** Success is the percentage reaching G within 50 moves. Time covers only the trainer call, with an initially empty transition cache.
+**Table 2. Original game, mean ± sample SD over five runs.** Success is the percentage reaching G within 50 moves. Time covers only the trainer call, with an initially empty transition cache.
 
 | Method | Return | Success (%) | Training time (ms) |
 |---|---:|---:|---:|
@@ -86,13 +109,15 @@ Freeze the final policy from every training run and evaluate it greedily for 100
 
 Value Iteration and Q-learning attained the 17-point upper bound in every run. The planner finished in 10 sweeps including the final convergence check. REINFORCE seeds 2 and 3 collected the coin. Seeds 0, 1 and 4 learned an equally short route worth 12. Early successful actions on that route can reinforce each other. A sweep processes the whole model, whereas a training episode visits only its own trajectory.
 
+**Which method performed best?** Under the selected metrics, Value Iteration and Q-learning tie on return (17.00) and success (100%). Value Iteration is the best overall on this task: it reached that result in about 0.7 ms with no sampled experience, more than 40 times faster than Q-learning. That advantage depends on having the exact model. Among the model-free methods, Q-learning was best. It matched the planner in all five runs, while REINFORCE averaged 3 points less because three of its five runs missed the coin.
+
 ## 4. Bonus experiment on unseen conditions
 
 Use the same 15 frozen policies in four conditions. Each variant changes one rule. **New starts** samples uniformly from the 18 ordinary floor cells with an empty inventory. **Slippery moves** replaces the intended move with a perpendicular move 20% of the time, split equally left and right. **Smaller coin** reduces the first-pickup bonus from 5 to 1. The map, observation, action set, episode limit and goal definition stay the same.
 
 Each method has five training seeds and 100 evaluation episodes per seed per condition, giving 6,000 episodes including the original controls. Evaluation seed = 10000 + 100 × training seed + episode number − 1. Methods share the same random test bank within a training seed. Report the mean and sample SD of the five per-seed means. On randomized variants this SD includes differences between test banks as well as policies.
 
-**Table 2. Return and success under each condition.** Changes are paired differences from the same method's original baseline. Success changes are in percentage points (pp).
+**Table 3. Return and success under each condition.** Changes are paired differences from the same method's original baseline. Success changes are in percentage points (pp).
 
 | Method | Condition | Return ± SD | Success % ± SD | Δ return | Δ pp |
 |---|---|---:|---:|---:|---:|
@@ -128,24 +153,59 @@ Both examples use the frozen REINFORCE policy from seed 0 under New starts. Thei
 
 A policy can succeed from S while assigning poor actions elsewhere. Training concentrates experience along the routes it visits. The planner backs up every valid state and Q-learning explores during training. In slippery episode 69 (seed 0), even the planner needed 20 moves to finish with the coin, earning 5 instead of 17.
 
-**Limitations.** Five fits and one small map limit generalization. The variants test one start distribution, one slip probability and one coin value. Timing depends on the machine; planning also assumes full model access. Reported success describes the evaluated episodes. Reward scales differ across the two coin schedules.
+## 6. Challenges, design choices, limitations and conclusion
 
-**Conclusion.** On this task Q-learning matched the planner's original return and maintained perfect observed success on the held-out tests. REINFORCE solved the original game across seeds, but its unseen-start failures show why an additional start distribution matters.
+### Challenges
 
-## 6. Team contributions and references
+- **A reward that depends on history.** The coin pays out only once. With position alone, re-entering the coin cell would sometimes pay 5 and sometimes not, so the reward would not be Markov. Adding the coin flag to the state fixed this, at the cost of tracking two copies of each cell.
+- **Two equally short routes.** Both routes take eight moves, so success rate alone cannot tell them apart. We report return alongside success, and the 17-point bound makes it clear which route an agent learned.
+- **Handling the time limit.** A timeout is a truncation, not a terminal state. Q-learning keeps its bootstrap term at the cutoff, while REINFORCE can only use the rewards observed before it. Treating the cutoff as terminal would teach Q-learning that the cell where time ran out has no future value.
+- **Early commitment in REINFORCE.** Policy-gradient updates make actions that already succeeded more likely. Three of five runs settled on the 12-point route, and the per-state baseline reduced update variance but did not prevent this.
+- **Measuring variability in a deterministic game.** From S, every evaluation episode of a frozen policy is identical. On the original game, variability therefore comes only from the five training seeds. The randomized bonus variants add episode-level variation.
 
-**Table 3. Group 20 responsibilities.** The team confirmed four members. The results below were checked automatically. TEAM.md links the artifacts and records individually documented contributions.
+### How the design choices affected performance
+
+**Reward design.** The −1 step cost makes shorter routes worth more, and the +20 goal reward makes finishing better than any amount of wandering. The +5 coin is the only difference between the two shortest routes. It is what separates 17 from 12, and it is why the "Smaller coin" variant costs coin-collecting policies exactly 4 points. A smaller coin would weaken the signal that pulls a learner toward the coin route.
+
+**State representation.** The tabular state (row, column, coin flag) gives 39 non-terminal states. That is small enough for an exact sweep over every state and for exact tables in both learners. Without the flag, the environment would be partially observable, and the usual convergence guarantees for all three tabular methods, which assume a Markov state, would no longer hold.
+
+**Hyperparameters.** After the main runs we repeated training with other step sizes on the original game only (`sensitivity.py`). The reported settings were already fixed and were not changed afterwards.
+
+**Table 4. Step-size sensitivity, five seeds per setting.** Return is the frozen greedy policy's return from S (mean ± SD across seeds). Coin runs counts the runs that learned the 17-point route. The last column averages the final 100 training episodes, during which exploration was still active.
+
+| Method | Setting | Return | Success (%) | Coin runs | Last-100 training reward |
+|---|---|---:|---:|---:|---:|
+| Q-learning | α = 0.05 | 17.00 ± 0.00 | 100 | 5 / 5 | 16.46 |
+| Q-learning | α = 0.2 (used) | 17.00 ± 0.00 | 100 | 5 / 5 | 16.52 |
+| Q-learning | α = 0.5 | 17.00 ± 0.00 | 100 | 5 / 5 | 16.52 |
+| REINFORCE | lr = 0.003 | 17.00 ± 0.00 | 100 | 5 / 5 | 15.38 |
+| REINFORCE | lr = 0.012 (used) | 14.00 ± 2.74 | 100 | 2 / 5 | 13.73 |
+| REINFORCE | lr = 0.048 | 13.00 ± 2.24 | 100 | 1 / 5 | 12.97 |
+
+Q-learning was insensitive to α across this range: decaying ε exploration found the coin in every run. REINFORCE was sensitive. A smaller step size kept the policy stochastic for longer, and all five runs then found the coin route. A larger one committed faster and usually to the 12-point route. This suggests that REINFORCE's lower original return comes mainly from its step size, not from a limit of the method. Its robustness on the variants was not re-tested with the smaller step size, because the variants must not guide tuning.
+
+### Limitations
+
+Five fits and one small map limit generalization. The variants test one start distribution, one slip probability and one coin value. Timing depends on the machine; planning also assumes full model access. Reported success describes the evaluated episodes. Reward scales differ across the two coin schedules. The sensitivity check varies one step size per learner on the original game and was run after the main results.
+
+### Conclusion
+
+All three agents solved the original game in every run. Value Iteration was the fastest and reached the optimal return, but it needs the model. Q-learning matched the planner's original return and kept perfect observed success on every held-out test. REINFORCE solved the original game across seeds, but it often learned the lower-return route, and its failures from unseen starts show why training only from S leaves other states poorly learned.
+
+## 7. Team contributions and references
+
+**Table 5. Group 20 responsibilities.** The team confirmed four members. The results below were checked automatically. TEAM.md links the artifacts and records individually documented contributions.
 
 | Student / ID | Assigned responsibility | Evidence |
 |---|---|---|
 | Kareem Mahmoud Shehatah Mohamed Ali Awad / 23101440 | Game rules, environment tests and Value Iteration | All five planner runs reached 17 points in ten sweeps. Collision and coin tests passed. |
 | Ahmed Ebrahem Hamdy Abdelzaher Algharib / 23102354 | Q-learning and code integration | Recorded commits 100abb2 and 112fa00 cover the original code, report and results. |
-| Mahmoud Emad Mohamed Mohamed Awad / 23101474 | Bonus experiments, comparison and report | Provided the revised brief and team roster. Table 2 covers 6,000 frozen-policy trials. |
+| Mahmoud Emad Mohamed Mohamed Awad / 23101474 | Bonus experiments, comparison and report | Provided the revised brief and team roster. Table 3 covers 6,000 frozen-policy trials. |
 | Mohamed Soliman Mohamed Abdelhamid Habib / 23101462 | REINFORCE, failure analysis and demo | Saved replays show a two-cell loop (-50) and a blocked move after pickup (-45). |
 
 ### Reproducing the evidence
 
-Run `python -m unittest -v` and then `python experiment.py` from the repository root. To repeat only the frozen-policy evaluation, run `python robustness.py`. The 15 saved policies, raw episode records, per-seed metrics and aggregate tables are in `results/`. Training time is specific to each run. The README includes commands to replay both failure cases.
+Run `python -m unittest -v` and then `python experiment.py` from the repository root. To repeat only the frozen-policy evaluation, run `python robustness.py`. `python sensitivity.py` regenerates Table 4, and `python build_report.py` rebuilds this PDF from REPORT.md. The 15 saved policies, raw episode records, per-seed metrics and aggregate tables are in `results/`. Training time is specific to each run. The README includes commands to replay both failure cases.
 
 ### References
 

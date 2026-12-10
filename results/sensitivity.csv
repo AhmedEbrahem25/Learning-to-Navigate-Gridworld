@@ -1,0 +1,7 @@
+method,parameter,value,seeds,return_mean,return_sd,success_pct,coin_route_runs,last100_train_reward
+Q-learning,alpha,0.05,5,17,0.0,100,5,16.458000000000002
+Q-learning,alpha,0.2,5,17,0.0,100,5,16.516
+Q-learning,alpha,0.5,5,17,0.0,100,5,16.518
+REINFORCE,lr,0.003,5,17,0.0,100,5,15.376
+REINFORCE,lr,0.012,5,14,2.7386127875258306,100,2,13.726
+REINFORCE,lr,0.048,5,13,2.23606797749979,100,1,12.968
