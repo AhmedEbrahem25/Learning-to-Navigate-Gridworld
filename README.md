@@ -29,8 +29,7 @@ Alamein International University · Faculty of Computer Science & Engineering ·
 - [The three agents](#the-three-agents)
 - [Results](#results)
 - [Bonus: robustness to unseen rules](#bonus-robustness-to-unseen-rules)
-- [Quick start](#quick-start)
-- [Play and replay](#play-and-replay)
+- [How to run](#how-to-run)
 - [Repository layout](#repository-layout)
 - [Reproducibility](#reproducibility)
 - [Team](#team)
@@ -149,40 +148,110 @@ Source: [`results/robustness_summary.csv`](results/robustness_summary.csv)
 
 </details>
 
-## Quick start
+## How to run
 
-Requires Python 3.13. The results were verified with Matplotlib 3.10 and Pillow 12.
+Everything runs on a normal laptop in a few seconds. There's no GPU and no internet needed after installing.
+
+### 1. Requirements
+
+- **Python 3.13.** Check with `python --version` (on Windows you can also use `py -3.13 --version`).
+- **Git**, to clone the repository. You can also download it as a ZIP from GitHub.
+
+### 2. Get the code
 
 ```sh
 git clone https://github.com/AhmedEbrahem25/Learning-to-Navigate-Gridworld
 cd Learning-to-Navigate-Gridworld
+```
+
+### 3. Create a virtual environment and install the dependencies
+
+The algorithms use only the standard library. Matplotlib is used for the plots and Pillow for the GIFs.
+
+<table>
+<tr><th>Windows (PowerShell)</th><th>macOS / Linux</th></tr>
+<tr><td>
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-
-python -m unittest -v      # 8 tests: walls, coin, timeout, planner, variants
-python experiment.py       # train 3 methods × 5 seeds, evaluate, plot, run the bonus
 ```
 
-Optional:
+</td><td>
 
 ```sh
-python robustness.py       # re-evaluate the saved frozen policies only
-python sensitivity.py      # step-size sensitivity (report Table 6)
-python -m pip install "reportlab>=4,<5"
-python build_report.py     # rebuild REPORT.pdf from REPORT.md
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## Play and replay
+</td></tr>
+</table>
+
+> If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process Bypass` once in that window. Alternatively, skip activation and call `.venv\Scripts\python.exe` directly.
+
+### 4. Check that everything works
 
 ```sh
-python demo.py --manual                                   # play yourself: W/A/S/D, Q to quit
-python demo.py --method "Value Iteration"                 # replay a learned policy as a GIF
+python -m unittest -v
+```
+
+Expected: `Ran 8 tests ... OK`. The tests check walls, the one-time coin, the 50-move timeout, the planner's 17-point route and the three variants.
+
+### 5. Run the experiments
+
+| Command | What it does | Time | Writes to `results/` |
+|---|---|---|---|
+| `python experiment.py` | Trains Value Iteration, Q-learning and REINFORCE on 5 seeds each, evaluates them, draws the plots, saves the 15 policies and runs the bonus | ~1 s | `summary.csv`, `runs.csv`, `evaluation.csv`, `training.csv`, `*.png`, `policies/`, `robustness_*.csv` |
+| `python robustness.py` | Bonus only: replays the **saved** frozen policies on the 3 unseen variants (6,000 episodes) | ~1 s | `robustness_summary.csv`, `robustness_runs.csv`, `robustness_episodes.csv`, `robustness.png` |
+| `python sensitivity.py` | Step-size check for report Table 6 (prints one line per setting) | ~1 s | `sensitivity.csv` |
+
+The results are deterministic. Every CSV, figure and GIF comes out identical on every machine; only the training-time column differs.
+
+### 6. Watch or play the game
+
+```sh
+python demo.py --method "Value Iteration"     # replay a learned policy → results/Value Iteration.gif
 python demo.py --method "Q-learning"
 python demo.py --method "REINFORCE"
-python demo.py --method "REINFORCE" --condition "New starts" --seed 0 --episode 9
-python demo.py --method "REINFORCE" --condition "New starts" --seed 0 --episode 39
+python demo.py --manual                       # play yourself: w/a/s/d then Enter, q to quit
 ```
 
-Conditions: `Original`, `New starts`, `Slippery moves`, `Smaller coin`. Each replay prints the outcome and saves its GIF to `results/`.
+Replay one of the bonus failure cases:
+
+```sh
+python demo.py --method "REINFORCE" --condition "New starts" --seed 0 --episode 9    # loops, -50
+python demo.py --method "REINFORCE" --condition "New starts" --seed 0 --episode 39   # stuck at the edge, -45
+```
+
+| Option | Values | Default |
+|---|---|---|
+| `--method` | `Value Iteration`, `Q-learning`, `REINFORCE` | `Value Iteration` |
+| `--condition` | `Original`, `New starts`, `Slippery moves`, `Smaller coin` | `Original` |
+| `--seed` | `0`–`4` (training seed of the policy) | `0` |
+| `--episode` | `1`–`100` (which test episode of that condition) | `1` |
+| `--manual` | play with the keyboard instead of a policy | off |
+
+Each replay prints `Goal=…, moves=…, reward=…` and saves its GIF to `results/`.
+
+### 7. Rebuild the PDF report (optional)
+
+```sh
+python -m pip install "reportlab>=4,<5"
+python build_report.py                        # REPORT.md → REPORT.pdf
+```
+
+`build_report.py` uses the Calibri, Cambria and Consolas fonts from Windows. On other systems, read `REPORT.md` or the PDF that is already in the repository.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `python` is not found, or opens the Microsoft Store (Windows) | Use `py -3.13` instead of `python`, or install Python from python.org and tick "Add to PATH" |
+| `No module named matplotlib` / `PIL` | The virtual environment is not active. Activate it (step 3) or run `.venv\Scripts\python.exe …` |
+| `FileNotFoundError` for a policy in `demo.py` | Run `python experiment.py` first to recreate `results/policies/` |
+| The GIF does not animate in VS Code | Open it in a browser or in the Windows Photos app |
 
 ## Repository layout
 
