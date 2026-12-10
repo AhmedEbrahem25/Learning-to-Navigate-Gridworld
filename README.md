@@ -22,7 +22,7 @@ The experiment fits all three methods with seeds 0–4 on the original game, sav
 python robustness.py
 ```
 
-The step-size sensitivity check (report Table 4) and the report PDF are rebuilt separately:
+The step-size sensitivity check (report Table 6) and the report PDF are rebuilt separately:
 
 ```sh
 python sensitivity.py

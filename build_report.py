@@ -61,11 +61,13 @@ STYLES = {
     "subtitle": ParagraphStyle("subtitle", fontName=F["italic"], fontSize=9.5, leading=12,
                                textColor=MUTED, spaceAfter=14),
     "h2": ParagraphStyle("h2", fontName=F["head"], fontSize=21, leading=26, textColor=INK,
-                         spaceBefore=4, spaceAfter=10),
+                         spaceBefore=4, spaceAfter=10, keepWithNext=1),
     "h3": ParagraphStyle("h3", fontName=F["bold"], fontSize=13, leading=16, textColor=TEAL,
-                         spaceBefore=8, spaceAfter=4),
+                         spaceBefore=8, spaceAfter=4, keepWithNext=1),
     "body": ParagraphStyle("body", fontName=F["body"], fontSize=10.5, leading=14.5,
                            textColor=colors.HexColor("#1B1B1B"), spaceAfter=7),
+    "label": ParagraphStyle("label", fontName=F["body"], fontSize=10.5, leading=14.5,
+                            textColor=colors.HexColor("#1B1B1B"), spaceAfter=7, keepWithNext=1),
     "cell": ParagraphStyle("cell", fontName=F["body"], fontSize=9, leading=11.5),
     "head_cell": ParagraphStyle("head_cell", fontName=F["bold"], fontSize=9, leading=11.5,
                                 textColor=colors.white),
@@ -185,14 +187,21 @@ def story(width):
             flow += table(block, width)
         elif first.startswith("!["):
             caption, path = re.match(r"!\[(.*)\]\((.*)\)", first).groups()
-            flow += figure(caption, path, width)
+            group = figure(caption, path, width)[0]._content
+            # A heading directly above a figure moves to the next page with it.
+            while flow and getattr(flow[-1], "style", None) in (STYLES["h2"], STYLES["h3"]):
+                group.insert(0, flow.pop())
+            flow.append(KeepTogether(group))
         elif first.startswith("- "):
             items = [ListItem(Paragraph(inline(line[2:]), STYLES["body"]), leftIndent=14)
                      for line in block]
             flow.append(ListFlowable(items, bulletType="bullet", start="•", leftIndent=14,
                                      bulletFontName=F["body"]))
         else:
-            flow.append(Paragraph(inline(" ".join(block)), STYLES["body"]))
+            text = " ".join(block)
+            # Keep table titles and figure labels on the same page as what they describe.
+            style = STYLES["label"] if re.match(r"\*\*(Table|Figure) \d", text) else STYLES["body"]
+            flow.append(Paragraph(inline(text), style))
     return flow
 
 

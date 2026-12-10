@@ -2,7 +2,9 @@
 
 Alamein International University · AIE322 Advanced Machine Learning · Fall 2026 · Group 20
 
-## 1. Game design
+## 1. Objective and game design
+
+**Objective.** Build a small Gridworld game, specify it as a reinforcement learning problem, and train three agents from scratch on it: Value Iteration (dynamic programming), Q-learning (temporal difference) and REINFORCE (policy gradient). The three agents share the same reward design. We compare them on return, success rate and training cost, then test their frozen policies on three held-out variants of the game.
 
 Can an agent learn to take a short route that also collects a coin? In this 5×5 game, two routes reach the same goal in eight moves. Four moves right followed by four down earn 17 points. Four down followed by four right earn 12. Measuring both success and return reveals which route an agent learned.
 
@@ -15,6 +17,8 @@ S . . . C
 . # . . .
 . . . . G
 ```
+
+**Table 1. The game as a reinforcement learning problem.** Transitions are deterministic; the pseudocode below gives the exact order of the rules.
 
 | Component | Rule |
 |---|---|
@@ -76,7 +80,7 @@ Use the action probabilities and baseline from before the update. Move the basel
 
 **Implementation and budget.** `environment.py` defines the model and simulation. `agents.py` implements all updates from scratch. `experiment.py` fits the models and saves their policies. Both sampled learners train for 1,500 episodes for each seed 0–4. Planning stops at its convergence threshold. `robustness.py` replays fitted policies and `demo.py` animates their actions. `sensitivity.py` repeats training with other step sizes (Section 6).
 
-**Table 1. Training setup and hyperparameters.** The hyperparameters were fixed before the reported runs. The held-out variants were not used to choose any setting.
+**Table 2. Training setup and hyperparameters.** The hyperparameters were fixed before the reported runs. The held-out variants were not used to choose any setting.
 
 | Setting | Value Iteration | Q-learning | REINFORCE |
 |---|---|---|---|
@@ -95,7 +99,7 @@ Use the action probabilities and baseline from before the update. Move the basel
 
 Freeze the final policy from every training run and evaluate it greedily for 100 fresh episodes. Ties follow up/right/down/left order. REINFORCE deploys its highest-probability action. No test episode selects a seed, a checkpoint or a hyperparameter. Fixed starts and deterministic transitions make all 100 trajectories for a given policy identical.
 
-**Table 2. Original game, mean ± sample SD over five runs.** Success is the percentage reaching G within 50 moves. Time covers only the trainer call, with an initially empty transition cache.
+**Table 3. Original game, mean ± sample SD over five runs.** Success is the percentage reaching G within 50 moves. Time covers only the trainer call, with an initially empty transition cache.
 
 | Method | Return | Success (%) | Training time (ms) |
 |---|---:|---:|---:|
@@ -117,7 +121,7 @@ Use the same 15 frozen policies in four conditions. Each variant changes one rul
 
 Each method has five training seeds and 100 evaluation episodes per seed per condition, giving 6,000 episodes including the original controls. Evaluation seed = 10000 + 100 × training seed + episode number − 1. Methods share the same random test bank within a training seed. Report the mean and sample SD of the five per-seed means. On randomized variants this SD includes differences between test banks as well as policies.
 
-**Table 3. Return and success under each condition.** Changes are paired differences from the same method's original baseline. Success changes are in percentage points (pp).
+**Table 4. Return and success under each condition.** Changes are paired differences from the same method's original baseline. Success changes are in percentage points (pp).
 
 | Method | Condition | Return ± SD | Success % ± SD | Δ return | Δ pp |
 |---|---|---:|---:|---:|---:|
@@ -140,11 +144,15 @@ Each method has five training seeds and 100 evaluation episodes per seed per con
 
 Value Iteration and Q-learning reached the goal in every tested condition. They tied on original, slippery and smaller-coin mean return. On new starts their unrounded means were 17.428 and 17.424. The observed 0.004-point gap is too small to support a general ranking. REINFORCE had the lowest mean return in all four conditions. The success ranking changed from a three-way tie to a two-way lead when the starting cell varied.
 
+**Most robust method.** Value Iteration and Q-learning tie as the most robust. Neither lost any success in the three variants, and their return changes match to within the 0.004-point gap above. REINFORCE is the least robust. Under new starts it lost 16.2 percentage points of success and 7.97 points of return.
+
 **Why rewards move.** Some new starts shorten the route to the goal, so average reward can rise. Slips cost extra moves even when the agent recovers. Reducing the coin value costs a coin-collecting policy exactly four points without changing its route. Only two of the five original REINFORCE policies collected it, explaining their smaller mean drop of 1.6 points.
 
 ### Two observed goal failures
 
 Both examples use the frozen REINFORCE policy from seed 0 under New starts. Their coordinates, returns and test seeds can be checked in `results/robustness_episodes.csv`.
+
+**Table 5. Two goal failures of the frozen REINFORCE policy (seed 0, New starts).**
 
 | Episode / test seed | Observed behavior | Outcome |
 |---|---|---|
@@ -171,7 +179,7 @@ A policy can succeed from S while assigning poor actions elsewhere. Training con
 
 **Hyperparameters.** After the main runs we repeated training with other step sizes on the original game only (`sensitivity.py`). The reported settings were already fixed and were not changed afterwards.
 
-**Table 4. Step-size sensitivity, five seeds per setting.** Return is the frozen greedy policy's return from S (mean ± SD across seeds). Coin runs counts the runs that learned the 17-point route. The last column averages the final 100 training episodes, during which exploration was still active.
+**Table 6. Step-size sensitivity, five seeds per setting.** Return is the frozen greedy policy's return from S (mean ± SD across seeds). Coin runs counts the runs that learned the 17-point route. The last column averages the final 100 training episodes, during which exploration was still active.
 
 | Method | Setting | Return | Success (%) | Coin runs | Last-100 training reward |
 |---|---|---:|---:|---:|---:|
@@ -194,18 +202,18 @@ All three agents solved the original game in every run. Value Iteration was the 
 
 ## 7. Team contributions and references
 
-**Table 5. Group 20 responsibilities.** The team confirmed four members. The results below were checked automatically. TEAM.md links the artifacts and records individually documented contributions.
+**Table 7. Group 20 responsibilities.** The team confirmed four members. The results below were checked automatically. TEAM.md links the artifacts and records individually documented contributions.
 
 | Student / ID | Assigned responsibility | Evidence |
 |---|---|---|
 | Kareem Mahmoud Shehatah Mohamed Ali Awad / 23101440 | Game rules, environment tests and Value Iteration | All five planner runs reached 17 points in ten sweeps. Collision and coin tests passed. |
 | Ahmed Ebrahem Hamdy Abdelzaher Algharib / 23102354 | Q-learning and code integration | Recorded commits 100abb2 and 112fa00 cover the original code, report and results. |
-| Mahmoud Emad Mohamed Mohamed Awad / 23101474 | Bonus experiments, comparison and report | Provided the revised brief and team roster. Table 3 covers 6,000 frozen-policy trials. |
+| Mahmoud Emad Mohamed Mohamed Awad / 23101474 | Bonus experiments, comparison and report | Provided the revised brief and team roster. Table 4 covers 6,000 frozen-policy trials. |
 | Mohamed Soliman Mohamed Abdelhamid Habib / 23101462 | REINFORCE, failure analysis and demo | Saved replays show a two-cell loop (-50) and a blocked move after pickup (-45). |
 
 ### Reproducing the evidence
 
-Run `python -m unittest -v` and then `python experiment.py` from the repository root. To repeat only the frozen-policy evaluation, run `python robustness.py`. `python sensitivity.py` regenerates Table 4, and `python build_report.py` rebuilds this PDF from REPORT.md. The 15 saved policies, raw episode records, per-seed metrics and aggregate tables are in `results/`. Training time is specific to each run. The README includes commands to replay both failure cases.
+Run `python -m unittest -v` and then `python experiment.py` from the repository root. To repeat only the frozen-policy evaluation, run `python robustness.py`. `python sensitivity.py` regenerates Table 6, and `python build_report.py` rebuilds this PDF from REPORT.md. The 15 saved policies, raw episode records, per-seed metrics and aggregate tables are in `results/`. Training time is specific to each run. The README includes commands to replay both failure cases.
 
 ### References
 
