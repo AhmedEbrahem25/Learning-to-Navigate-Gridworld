@@ -8,15 +8,7 @@ Alamein International University · AIE322 Advanced Machine Learning · Fall 202
 
 Can an agent learn to take a short route that also collects a coin? In this 5×5 game, two routes reach the same goal in eight moves. Four moves right followed by four down earn 17 points. Four down followed by four right earn 12. Measuring both success and return reveals which route an agent learned.
 
-**Figure 1. The training map.** S marks the start, C the coin, G the goal and # a wall. Coordinates start at (0, 0) in the upper left.
-
-```text
-S . . . C
-. # # . .
-. . . # .
-. # . . .
-. . . . G
-```
+![Figure 1. The training map. S marks the start, C the coin, G the goal and dark cells are walls. Coordinates start at (0, 0) in the upper left. The solid line is the 17-point route with the coin; the dashed line is the 12-point route without it.](results/map.png)
 
 **Table 1. The game as a reinforcement learning problem.** Transitions are deterministic; the pseudocode below gives the exact order of the rules.
 
