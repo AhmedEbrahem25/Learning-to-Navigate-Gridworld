@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridworld Deliverables</title>
+<style>
+  :root { --bg:#f6f8f7; --card:#fff; --ink:#1b2a33; --muted:#5b6b72; --accent:#17665f; --line:#d6e0de; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121a1d; --card:#1b2529; --ink:#e3ecea; --muted:#9db0b3; --accent:#5cc2b5; --line:#2e3d42; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:28px 16px 48px; }
+  h1 { margin:0; font-size:26px; }
+  .sub { color:var(--muted); margin:4px 0 22px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin:0 0 16px; }
+  h2 { margin:0 0 4px; font-size:18px; color:var(--accent); }
+  h2 small { color:var(--muted); font-weight:400; font-size:13px; margin-left:6px; }
+  p { margin:6px 0; }
+  a { color:var(--accent); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-top:12px; }
+  figure { margin:0; text-align:center; }
+  figure img { width:100%; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  figcaption { font-size:13px; color:var(--muted); margin-top:4px; }
+  .wide img { max-width:900px; }
+  ul.files { columns:2; margin:8px 0; padding-left:18px; }
+  code { font-family:Consolas, monospace; font-size:13px; }
+  .btns a { display:inline-block; margin:6px 8px 0 0; padding:7px 14px; border:1px solid var(--accent); border-radius:6px; text-decoration:none; }
+  @media (max-width:600px) { ul.files { columns:1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Learning to Navigate Gridworld</h1>
+  <p class="sub">AIE322 Advanced Machine Learning · Group 20 · the four deliverables required by the project brief</p>
+
+  <section>
+    <h2>1. Source code and instructions to run <small>Deliverable 1</small></h2>
+    <p>Algorithms are written from scratch with the Python standard library. Run instructions are in the README ("How to run").</p>
+    <ul class="files">
+      <li><code>environment.py</code>: game, <code>reset()</code> / <code>step()</code></li>
+      <li><code>agents.py</code>: Value Iteration, Q-learning, REINFORCE</li>
+      <li><code>experiment.py</code>: training, evaluation, plots</li>
+      <li><code>robustness.py</code>: bonus held-out variants</li>
+      <li><code>sensitivity.py</code>: step-size check</li>
+      <li><code>demo.py</code>: GIF replay and manual play</li>
+      <li><code>test_gridworld.py</code>: 8 unit tests</li>
+      <li><code>requirements.txt</code>: matplotlib, Pillow</li>
+    </ul>
+    <div class="btns">
+      <a href="https://github.com/AhmedEbrahem25/Learning-to-Navigate-Gridworld" target="_blank">GitHub repository</a>
+      <a href="https://github.com/AhmedEbrahem25/Learning-to-Navigate-Gridworld#how-to-run" target="_blank">README: How to run</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Game visualization / demonstration <small>Deliverable 2</small></h2>
+    <p>Frozen greedy policies replayed from the start cell (seed 0), plus the two bonus failure cases.</p>
+    <div class="grid">
+      <figure><img src="results/Value%20Iteration.gif" alt="Value Iteration replay"><figcaption>Value Iteration: 17 points, coin route</figcaption></figure>
+      <figure><img src="results/Q-learning.gif" alt="Q-learning replay"><figcaption>Q-learning: 17 points, coin route</figcaption></figure>
+      <figure><img src="results/REINFORCE.gif" alt="REINFORCE replay"><figcaption>REINFORCE: 12 points, skips the coin</figcaption></figure>
+      <figure><img src="results/REINFORCE%20-%20New%20starts%20-%20seed%200%20ep%209.gif" alt="REINFORCE failure episode 9"><figcaption>Bonus failure, episode 9: two-cell loop, −50</figcaption></figure>
+      <figure><img src="results/REINFORCE%20-%20New%20starts%20-%20seed%200%20ep%2039.gif" alt="REINFORCE failure episode 39"><figcaption>Bonus failure, episode 39: stuck at the edge, −45</figcaption></figure>
+      <figure><img src="results/map.png" alt="Training map"><figcaption>Training map with the 17- and 12-point routes</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Final written report with experimental results <small>Deliverable 3</small></h2>
+    <div class="btns"><a href="REPORT.pdf" target="_blank">Open REPORT.pdf</a></div>
+    <div class="grid">
+      <figure class="wide"><img src="results/convergence.png" alt="Training convergence"><figcaption>Training convergence: reward vs. episode, VI residual vs. sweep</figcaption></figure>
+      <figure><img src="results/comparison.png" alt="Method comparison"><figcaption>Original game, mean ± SD over 5 seeds</figcaption></figure>
+      <figure><img src="results/robustness.png" alt="Robustness results"><figcaption>Bonus: frozen policies on 3 held-out variants</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Team contribution log <small>Deliverable 4</small></h2>
+    <p>Each member's tasks and the evidence for them (code modules, result files, figures, report sections).</p>
+    <div class="btns">
+      <a href="https://github.com/AhmedEbrahem25/Learning-to-Navigate-Gridworld/blob/main/TEAM.md" target="_blank">TEAM.md on GitHub</a>
+    </div>
+    <p>Group 20 has four confirmed members: Kareem, Ahmed Ebrahem, Mahmoud and Mohamed Soliman. TEAM.md and report Table 7 record this.</p>
+  </section>
+
+  <section>
+    <h2>Discussion preparation <small>not submitted</small></h2>
+    <div class="btns"><a href="DISCUSSION.pdf" target="_blank">Open DISCUSSION.pdf</a></div>
+  </section>
+</main>
+</body>
+</html>
