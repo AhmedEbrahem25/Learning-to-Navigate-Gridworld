@@ -266,6 +266,9 @@ python build_report.py                        # REPORT.md → REPORT.pdf
 ├── build_report.py      REPORT.md → REPORT.pdf
 ├── REPORT.md / .pdf     Full written report
 ├── TEAM.md              Contribution log
+├── DISCUSSION.md / .pdf Discussion preparation, one part per member (Arabic)
+├── OPEN_DELIVERABLES.bat  Windows one-click: set up, test, replay, open the deliverables
+├── deliverables.html    One page with the four deliverables
 └── results/
     ├── summary.csv, runs.csv, evaluation.csv, training.csv     original game
     ├── robustness_summary.csv, _runs.csv, _episodes.csv         bonus (6,000 episodes)
